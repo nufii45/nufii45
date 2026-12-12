@@ -21,8 +21,8 @@ const LEAD = 'Full-stack developer and CS student building AI-powered products e
 const LABEL = `Imman Bufi, ${LEAD[0].toLowerCase()}${LEAD.slice(1)}`;
 const PILLS = { work: 'See the AI work', ask: 'Ask Imman', email: 'admin@traccoon.ph' };
 const THEMES = {
-  dark: { ground: '#191A18', ink: '#E6E2D8' },
-  light: { ground: '#E6E2D8', ink: '#191A18' },
+  dark: { ground: '#191A18', ink: '#E6E2D8', rule: '#2E2F2B' },
+  light: { ground: '#E6E2D8', ink: '#191A18', rule: '#CBC6BA' },
 };
 // One composition per README width. Phones get their own, because the wide one scaled down sets the lead at 8px.
 const LAYOUTS = {
@@ -82,7 +82,7 @@ function wrap(text, size, measure) {
 }
 
 function banner(t, L) {
-  const r = rng(91), BANDS = 8, VARIANTS = 2, span = L.w - 2 * L.gutter, k = span / 776; // motion was tuned at 776 wide
+  const r = rng(91), still = rng(17), BANDS = 8, VARIANTS = 2, span = L.w - 2 * L.gutter, k = span / 776; // motion was tuned at 776 wide
   const size = 100 * span / DISPLAY.getAdvanceWidth(WORDS[0], 100);
   // pair grains by x so each word pours into the next like liquid, not like a swarm
   const sets = WORDS.map((w, i) => sample(w, size, 7 + i, L).sort((a, b) => a[0] - b[0] + (r() - .5) * 30 * k));
@@ -91,20 +91,22 @@ function banner(t, L) {
     const cls = Math.min(BANDS - 1, Math.floor((a[0] - L.gutter) / span * BANDS)) * VARIANTS + Math.floor(r() * VARIANTS);
     grains += `<use href="#d" class="q s${cls}" style="--a:${a[0]}px ${a[1]}px;--b:${sets[1][i][0]}px ${sets[1][i][1]}px;--c:${sets[2][i][0]}px ${sets[2][i][1]}px"/>`;
   });
-  // each class sags and swirls a little differently mid-pour, and leaves a beat after the one to its left
+  // each class sags and swirls a little differently mid-pour, and leaves a beat after the one to its left;
+  // while a word holds, each drifts by under a pixel so the type breathes, as it does on the site
   let css = `.q{fill:${t.ink};fill-opacity:.88;translate:var(--a)}
 @media (prefers-reduced-motion:no-preference){.q{animation:pour 15s infinite}
 @keyframes pour{0%,22%{translate:var(--a);animation-timing-function:cubic-bezier(.65,0,.35,1)}33%,55%{translate:var(--b);animation-timing-function:cubic-bezier(.65,0,.35,1)}66%,88%{translate:var(--c);animation-timing-function:cubic-bezier(.65,0,.35,1)}100%{translate:var(--a)}}`;
   for (let c = 0; c < BANDS * VARIANTS; c++) {
     const drift = () => `translate(${((r() - .5) * 70 * k).toFixed(0)}px,${((14 + r() * 44) * k).toFixed(0)}px)`;
+    const breath = () => `translate(${((still() - .5) * 1.2).toFixed(2)}px,${((still() - .5) * 1.2).toFixed(2)}px)`;
     const delay = (Math.floor(c / VARIANTS) * .07 + (c % VARIANTS) * .16).toFixed(2);
     css += `.s${c}{animation:pour 15s ${delay}s infinite,w${c} 15s ${delay}s infinite}
-@keyframes w${c}{0%,22%,33%,55%,66%,88%,100%{transform:none}27.5%{transform:${drift()}}60.5%{transform:${drift()}}94%{transform:${drift()}}}`;
+@keyframes w${c}{0%,22%,33%,55%,66%,88%,100%{transform:none}7%{transform:${breath()}}15%{transform:${breath()}}27.5%{transform:${drift()}}40%{transform:${breath()}}48%{transform:${breath()}}60.5%{transform:${drift()}}73%{transform:${breath()}}81%{transform:${breath()}}94%{transform:${drift()}}}`;
   }
   css += '}';
   const lead = wrap(LEAD, L.lead, L.measure).map((l, i) => outline(TEXT, l, L.gutter, L.leadY + i * L.leading, L.lead, t.ink)).join('');
   return svg(L.w, L.h, LABEL, `<style>${css}</style><defs><rect id="d" width="${L.dot}" height="${L.dot}"/><clipPath id="k"><rect width="${L.w}" height="${L.h}" rx="12"/></clipPath></defs>
-<rect width="${L.w}" height="${L.h}" rx="12" fill="${t.ground}"/><g clip-path="url(#k)">${grains}</g>${lead}`);
+<rect x=".5" y=".5" width="${L.w - 1}" height="${L.h - 1}" rx="11.5" fill="${t.ground}" stroke="${t.rule}"/><g clip-path="url(#k)">${grains}</g>${lead}`);
 }
 
 function pill(text, solid, t) {
