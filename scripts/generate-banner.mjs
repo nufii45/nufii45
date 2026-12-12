@@ -18,7 +18,7 @@ const TEXT_MEDIUM = font('hanken-grotesk/files/hanken-grotesk-latin-500-normal.w
 
 const WORDS = ['Imman Bufi', 'builds AI', 'end to end'];
 const LEAD = 'Full-stack developer and CS student building AI-powered products end to end.';
-const LABEL = `${WORDS.join(' ')}. ${LEAD}`;
+const LABEL = `Imman Bufi, ${LEAD[0].toLowerCase()}${LEAD.slice(1)}`;
 const PILLS = { work: 'See the AI work', ask: 'Ask Imman', email: 'admin@traccoon.ph' };
 const THEMES = {
   dark: { ground: '#191A18', ink: '#E6E2D8' },
@@ -27,7 +27,8 @@ const THEMES = {
 // One composition per README width. Phones get their own, because the wide one scaled down sets the lead at 8px.
 const LAYOUTS = {
   banner: { w: 840, h: 320, gutter: 32, grains: 1900, dot: 1.9, wordY: 112, lead: 20, leading: 27, leadY: 259, measure: 420 },
-  'banner-compact': { w: 360, h: 216, gutter: 20, grains: 1100, dot: 1.5, wordY: 60, lead: 16, leading: 22, leadY: 142, measure: 250 },
+  // drawn at the width a 390px phone gives the README, so its sizes are the sizes on screen
+  'banner-compact': { w: 324, h: 206, gutter: 18, grains: 1000, dot: 1.7, wordY: 54, lead: 17, leading: 23, leadY: 134, measure: 268 },
 };
 
 // seeded, so regenerating without a change gives a byte-identical file
@@ -108,10 +109,11 @@ function banner(t, L) {
 
 function pill(text, solid, t) {
   const w = Math.round(TEXT_MEDIUM.getAdvanceWidth(text, 16) + 36);
+  // the image is 8px wider and 6px taller than the pill: README markup cannot space inline images, so the gap is drawn in
   const shape = solid
     ? `<rect width="${w}" height="44" rx="22" fill="${t.ink}"/>`
     : `<rect x=".5" y=".5" width="${w - 1}" height="43" rx="21.5" fill="none" stroke="${t.ink}" stroke-opacity=".3"/>`;
-  return svg(w, 44, text, shape + outline(TEXT_MEDIUM, text, 18, 27.5, 16, solid ? t.ground : t.ink));
+  return svg(w + 8, 50, text, shape + outline(TEXT_MEDIUM, text, 18, 27.5, 16, solid ? t.ground : t.ink));
 }
 
 const files = {};
