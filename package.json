@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "banner": "node scripts/generate-banner.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/hanken-grotesk": "^5.3.1",
+    "@fontsource/unbounded": "^5.3.1",
+    "opentype.js": "^2.0.1"
+  }
+}
