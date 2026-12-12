@@ -21,8 +21,8 @@ const LEAD = 'Full-stack developer and CS student building AI-powered products e
 const LABEL = `Imman Bufi, ${LEAD[0].toLowerCase()}${LEAD.slice(1)}`;
 const PILLS = { work: 'See the AI work', ask: 'Ask Imman', email: 'admin@traccoon.ph' };
 const THEMES = {
-  dark: { ground: '#191A18', ink: '#E6E2D8', rule: '#2E2F2B' },
-  light: { ground: '#E6E2D8', ink: '#191A18', rule: '#CBC6BA' },
+  dark: { ground: '#000000', ink: '#FFFFFF', rule: '#262626' },
+  light: { ground: '#FFFFFF', ink: '#000000', rule: '#D9D9D9' },
 };
 // One composition per README width. Phones get their own, because the wide one scaled down sets the lead at 8px.
 const LAYOUTS = {
@@ -93,7 +93,7 @@ function banner(t, L) {
   });
   // each class sags and swirls a little differently mid-pour, and leaves a beat after the one to its left;
   // while a word holds, each drifts by under a pixel so the type breathes, as it does on the site
-  let css = `.q{fill:${t.ink};fill-opacity:.88;translate:var(--a)}
+  let css = `.q{fill:${t.ink};translate:var(--a)}
 @media (prefers-reduced-motion:no-preference){.q{animation:pour 15s infinite}
 @keyframes pour{0%,22%{translate:var(--a);animation-timing-function:cubic-bezier(.65,0,.35,1)}33%,55%{translate:var(--b);animation-timing-function:cubic-bezier(.65,0,.35,1)}66%,88%{translate:var(--c);animation-timing-function:cubic-bezier(.65,0,.35,1)}100%{translate:var(--a)}}`;
   for (let c = 0; c < BANDS * VARIANTS; c++) {
