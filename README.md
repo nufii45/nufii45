@@ -1,4 +1,4 @@
-<a href="https://immanbufi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"><img src="assets/banner-light.svg" alt="Imman Bufi builds AI end to end. Full-stack developer and CS student building AI-powered products end to end." width="100%"></picture></a>
+<a href="https://immanbufi.dev"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/banner-compact-dark.svg"><source media="(max-width: 600px)" srcset="assets/banner-compact-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"><img src="assets/banner-light.svg" alt="Imman Bufi builds AI end to end. Full-stack developer and CS student building AI-powered products end to end." width="100%"></picture></a>
 
 <p>
   <a href="https://immanbufi.dev/projects/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pill-work-dark.svg"><img src="assets/pill-work-light.svg" alt="See the AI work" height="44"></picture></a>

@@ -17,14 +17,18 @@ const TEXT = font('hanken-grotesk/files/hanken-grotesk-latin-400-normal.woff');
 const TEXT_MEDIUM = font('hanken-grotesk/files/hanken-grotesk-latin-500-normal.woff');
 
 const WORDS = ['Imman Bufi', 'builds AI', 'end to end'];
-const LEAD = ['Full-stack developer and CS student building', 'AI-powered products end to end.'];
-const LABEL = `${WORDS.join(' ')}. ${LEAD.join(' ')}`;
+const LEAD = 'Full-stack developer and CS student building AI-powered products end to end.';
+const LABEL = `${WORDS.join(' ')}. ${LEAD}`;
 const PILLS = { work: 'See the AI work', ask: 'Ask Imman', email: 'admin@traccoon.ph' };
 const THEMES = {
   dark: { ground: '#191A18', ink: '#E6E2D8' },
   light: { ground: '#E6E2D8', ink: '#191A18' },
 };
-const W = 840, H = 320, GUTTER = 32, GRAINS = 1900, DOT = 1.9, WORD_CY = 112;
+// One composition per README width. Phones get their own, because the wide one scaled down sets the lead at 8px.
+const LAYOUTS = {
+  banner: { w: 840, h: 320, gutter: 32, grains: 1900, dot: 1.9, wordY: 112, lead: 20, leading: 27, leadY: 259, measure: 420 },
+  'banner-compact': { w: 360, h: 216, gutter: 20, grains: 1100, dot: 1.5, wordY: 60, lead: 16, leading: 22, leadY: 142, measure: 250 },
+};
 
 // seeded, so regenerating without a change gives a byte-identical file
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -52,11 +56,11 @@ function inside(polys, px, py) {
   return wind !== 0;
 }
 // random points inside a word, the way the site samples its canvas
-function sample(text, size, seed) {
+function sample(text, size, seed, L) {
   const flat = DISPLAY.getPath(text, 0, 0, size).getBoundingBox();
-  const path = DISPLAY.getPath(text, GUTTER, WORD_CY - (flat.y1 + flat.y2) / 2, size);
+  const path = DISPLAY.getPath(text, L.gutter, L.wordY - (flat.y1 + flat.y2) / 2, size);
   const polys = contours(path), b = path.getBoundingBox(), r = rng(seed), pts = [];
-  while (pts.length < GRAINS) {
+  while (pts.length < L.grains) {
     const x = b.x1 + r() * (b.x2 - b.x1), y = b.y1 + r() * (b.y2 - b.y1);
     if (inside(polys, x, y)) pts.push([+x.toFixed(1), +y.toFixed(1)]);
   }
@@ -67,14 +71,23 @@ const svg = (w, h, label, body) => `<svg xmlns="http://www.w3.org/2000/svg" view
 // type is drawn as outlines so the image looks the same wherever GitHub serves it, with no font to load
 const outline = (f, text, x, y, size, fill) => `<path fill="${fill}" d="${f.getPath(text, x, y, size).toPathData(1)}"/>`;
 
-function banner(t) {
-  const r = rng(91), BANDS = 8, VARIANTS = 2;
-  const size = 100 * (W - 2 * GUTTER) / DISPLAY.getAdvanceWidth(WORDS[0], 100);
+function wrap(text, size, measure) {
+  const lines = [''];
+  for (const word of text.split(' ')) {
+    const next = lines.at(-1) ? `${lines.at(-1)} ${word}` : word;
+    if (TEXT.getAdvanceWidth(next, size) > measure && lines.at(-1)) lines.push(word); else lines[lines.length - 1] = next;
+  }
+  return lines;
+}
+
+function banner(t, L) {
+  const r = rng(91), BANDS = 8, VARIANTS = 2, span = L.w - 2 * L.gutter, k = span / 776; // motion was tuned at 776 wide
+  const size = 100 * span / DISPLAY.getAdvanceWidth(WORDS[0], 100);
   // pair grains by x so each word pours into the next like liquid, not like a swarm
-  const sets = WORDS.map((w, i) => sample(w, size, 7 + i).sort((a, b) => a[0] - b[0] + (r() - .5) * 30));
+  const sets = WORDS.map((w, i) => sample(w, size, 7 + i, L).sort((a, b) => a[0] - b[0] + (r() - .5) * 30 * k));
   let grains = '';
   sets[0].forEach((a, i) => {
-    const cls = Math.min(BANDS - 1, Math.floor((a[0] - GUTTER) / (W - 2 * GUTTER) * BANDS)) * VARIANTS + Math.floor(r() * VARIANTS);
+    const cls = Math.min(BANDS - 1, Math.floor((a[0] - L.gutter) / span * BANDS)) * VARIANTS + Math.floor(r() * VARIANTS);
     grains += `<use href="#d" class="q s${cls}" style="--a:${a[0]}px ${a[1]}px;--b:${sets[1][i][0]}px ${sets[1][i][1]}px;--c:${sets[2][i][0]}px ${sets[2][i][1]}px"/>`;
   });
   // each class sags and swirls a little differently mid-pour, and leaves a beat after the one to its left
@@ -82,15 +95,15 @@ function banner(t) {
 @media (prefers-reduced-motion:no-preference){.q{animation:pour 15s infinite}
 @keyframes pour{0%,22%{translate:var(--a);animation-timing-function:cubic-bezier(.65,0,.35,1)}33%,55%{translate:var(--b);animation-timing-function:cubic-bezier(.65,0,.35,1)}66%,88%{translate:var(--c);animation-timing-function:cubic-bezier(.65,0,.35,1)}100%{translate:var(--a)}}`;
   for (let c = 0; c < BANDS * VARIANTS; c++) {
-    const drift = () => `translate(${((r() - .5) * 70).toFixed(0)}px,${(14 + r() * 44).toFixed(0)}px)`;
+    const drift = () => `translate(${((r() - .5) * 70 * k).toFixed(0)}px,${((14 + r() * 44) * k).toFixed(0)}px)`;
     const delay = (Math.floor(c / VARIANTS) * .07 + (c % VARIANTS) * .16).toFixed(2);
     css += `.s${c}{animation:pour 15s ${delay}s infinite,w${c} 15s ${delay}s infinite}
 @keyframes w${c}{0%,22%,33%,55%,66%,88%,100%{transform:none}27.5%{transform:${drift()}}60.5%{transform:${drift()}}94%{transform:${drift()}}}`;
   }
   css += '}';
-  const lead = LEAD.map((l, i) => outline(TEXT, l, GUTTER, H - 61 + i * 27, 20, t.ink)).join('');
-  return svg(W, H, LABEL, `<style>${css}</style><defs><rect id="d" width="${DOT}" height="${DOT}"/><clipPath id="k"><rect width="${W}" height="${H}" rx="12"/></clipPath></defs>
-<rect width="${W}" height="${H}" rx="12" fill="${t.ground}"/><g clip-path="url(#k)">${grains}</g>${lead}`);
+  const lead = wrap(LEAD, L.lead, L.measure).map((l, i) => outline(TEXT, l, L.gutter, L.leadY + i * L.leading, L.lead, t.ink)).join('');
+  return svg(L.w, L.h, LABEL, `<style>${css}</style><defs><rect id="d" width="${L.dot}" height="${L.dot}"/><clipPath id="k"><rect width="${L.w}" height="${L.h}" rx="12"/></clipPath></defs>
+<rect width="${L.w}" height="${L.h}" rx="12" fill="${t.ground}"/><g clip-path="url(#k)">${grains}</g>${lead}`);
 }
 
 function pill(text, solid, t) {
@@ -103,12 +116,12 @@ function pill(text, solid, t) {
 
 const files = {};
 for (const [theme, t] of Object.entries(THEMES)) {
-  files[`banner-${theme}.svg`] = banner(t);
+  for (const [name, L] of Object.entries(LAYOUTS)) files[`${name}-${theme}.svg`] = banner(t, L);
   Object.entries(PILLS).forEach(([id, text], i) => { files[`pill-${id}-${theme}.svg`] = pill(text, i === 0, t); });
 }
 for (const [name, s] of Object.entries(files)) {
   assert(!/NaN|undefined|Infinity/.test(s), `${name}: bad number in output`);
-  if (name.startsWith('banner')) assert.equal((s.match(/<use /g) || []).length, GRAINS, `${name}: grain count`);
+  if (name.startsWith('banner')) assert.equal((s.match(/<use /g) || []).length, LAYOUTS[name.replace(/-(dark|light)\.svg$/, '')].grains, `${name}: grain count`);
   fs.writeFileSync(new URL(`../assets/${name}`, import.meta.url), s);
   console.log(name, (s.length / 1024).toFixed(1) + ' KB');
 }
